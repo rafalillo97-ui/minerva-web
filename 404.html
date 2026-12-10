@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minerva · Preparación para Suboficiales</title>
+<meta name="description" content="Minerva: preparación para el acceso a suboficial. Inglés, Matemáticas, Física y Educación Física.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>
+  html,body{margin:0;height:100%;background:#f6f4ee;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2F5D2A}
+  .pz{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;box-sizing:border-box}
+  .pz b{font-size:22px;letter-spacing:.5px}
+  .ar{width:42px;height:42px;border:4px solid #d9d3c2;border-top-color:#C9A227;border-radius:50%;animation:g 1s linear infinite}
+  @keyframes g{to{transform:rotate(360deg)}}
+  .pz p{margin:0;color:#555;max-width:420px;line-height:1.5}
+  .pz a{color:#2F5D2A;font-weight:600}
+  @media (prefers-color-scheme:dark){html,body{background:#161a15;color:#e9e4d2}.pz p{color:#bbb}.pz a{color:#C9A227}}
+</style>
+</head>
+<body>
+<div class="pz" id="pz"><b>MINERVA</b><div class="ar"></div><p id="pzT">Cargando la plataforma…</p></div>
+<script>
+/* Puerta de Minerva en el dominio propio.
+   Pide a Apps Script la página completa (doPost → paginaWeb_) y la pinta aquí, con una copia de google.script.run
+   que llama al mismo servidor por HTTPS. Siempre muestra la última versión publicada: aquí no hay que subir nada más. */
+(function(){
+  var API='https://script.google.com/macros/s/AKfycbzrlfWciE8UY_ro_c-07339nQBb0gIc5OeYutk70967X9WE5Ve6txAIq058kMkv1I_h-A/exec';
+  function fallo(){
+    document.getElementById('pzT').innerHTML='No se ha podido cargar Minerva. Comprueba tu conexión y <a href="javascript:location.reload()">vuelve a intentarlo</a>, o entra por la <a href="'+API+location.search+'">dirección de respaldo</a>.';
+    var a=document.querySelector('.ar');if(a)a.remove();
+  }
+  /* Copia de google.script.run, google.script.host y google.script.url para funcionar fuera de Apps Script */
+  var SHIM='('+function(API){
+    function llamar(fn,args){
+      return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args}),redirect:'follow',credentials:'omit'})
+        .catch(function(){throw new Error('Sin conexión con el servidor. Inténtalo de nuevo.')})
+        .then(function(r){return r.json().catch(function(){return null})})
+        .then(function(j){if(!j)throw new Error('El servidor no ha respondido bien. Inténtalo de nuevo.');if(j.error)throw new Error(j.error);return j.r});
+    }
+    function hacer(ok,ko,u){
+      return new Proxy({},{get:function(_,k){
+        if(k==='withSuccessHandler')return function(f){return hacer(f,ko,u)};
+        if(k==='withFailureHandler')return function(f){return hacer(ok,f,u)};
+        if(k==='withUserObject')return function(o){return hacer(ok,ko,o)};
+        if(typeof k!=='string'||k==='then')return undefined;
+        return function(){var a=Array.prototype.slice.call(arguments);
+          llamar(k,a).then(function(r){if(ok)ok(r,u)},function(e){if(ko)ko(e,u);else console.error(e)});};
+      }});
+    }
+    function ubic(cb){var p={},ps={};new URLSearchParams(location.search).forEach(function(v,k){if(!(k in p))p[k]=v;(ps[k]=ps[k]||[]).push(v)});cb({hash:location.hash.slice(1),parameter:p,parameters:ps})}
+    window.google=window.google||{};
+    window.google.script={run:hacer(null,null,undefined),
+      host:{close:function(){},setHeight:function(){},setWidth:function(){},origin:location.origin,editor:{focus:function(){}}},
+      url:{getLocation:ubic},
+      history:{push:function(){},replace:function(){},setChangeHandler:function(){}}};
+  }+')('+JSON.stringify(API)+');';
+  var t0=setTimeout(function(){document.getElementById('pzT').textContent='Un momento, la plataforma está arrancando…'},6000);
+  fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'__pagina',args:[location.search]}),redirect:'follow',credentials:'omit'})
+    .then(function(r){return r.json()})
+    .then(function(j){
+      clearTimeout(t0);
+      if(!j||j.error||!j.r)throw new Error(j&&j.error||'sin respuesta');
+      if(j.r.ir){location.replace(j.r.ir);return}
+      var h=String(j.r.html||''),s='<script>'+SHIM+'<\/script>';
+      h=/<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,function(m){return m+s}):s+h;
+      document.open();document.write(h);document.close();
+    })
+    .catch(function(e){clearTimeout(t0);console.error(e);fallo()});
+})();
+</script>
+<noscript><p style="text-align:center">Minerva necesita JavaScript activado.</p></noscript>
+</body>
+</html>
